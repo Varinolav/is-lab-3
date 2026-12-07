@@ -1,10 +1,13 @@
 package ru.varino.lab1.importing;
 
 import org.jboss.tm.XAResourceWrapper;
+import ru.varino.lab1.fault.FaultResource;
 
 import javax.transaction.xa.XAException;
 import javax.transaction.xa.XAResource;
 import javax.transaction.xa.Xid;
+
+import static ru.varino.lab1.fault.FaultResource.runtimeError;
 
 final class S3XaResource implements XAResourceWrapper {
     private final ImportFileStorage storage;
@@ -40,6 +43,7 @@ final class S3XaResource implements XAResourceWrapper {
     public int prepare(Xid xid) throws XAException {
         verifyBranch(xid);
         uploadFile();
+        if (runtimeError) throw new RuntimeException("Ошибка через /api/fault/runtime/on: файл уже в S3, БД ещё не закоммичена");
         return XA_OK;
     }
 

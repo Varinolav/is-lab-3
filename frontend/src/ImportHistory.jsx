@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import MovieImport from './MovieImport.jsx';
 
-const statuses = { PENDING: 'В обработке', SUCCESS: 'Успешно', FAILED: 'Ошибка' };
+const statuses = { SUCCESS: 'Успешно', FAILED: 'Ошибка' };
 const pageSize = 20;
 
 export default function ImportHistory({ request, revision, onChanged }) {

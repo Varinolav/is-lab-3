@@ -16,6 +16,8 @@ import java.io.InputStream;
 import java.net.URI;
 import java.time.Duration;
 
+import static ru.varino.lab1.fault.FaultResource.s3Down;
+
 @ApplicationScoped
 public class ImportFileStorage {
     @Resource(lookup = "java:/TransactionManager")
@@ -49,6 +51,7 @@ public class ImportFileStorage {
     }
 
     void save(String key, byte[] content) {
+        if (s3Down) throw new IllegalStateException("S3 отключено через /api/fault/s3/off");
         client.putObject(request -> request.bucket(bucket).key(key), RequestBody.fromBytes(content));
     }
 

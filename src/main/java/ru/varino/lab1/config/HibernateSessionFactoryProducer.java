@@ -12,7 +12,9 @@ import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 import org.postgresql.xa.PGXADataSource;
 import ru.varino.lab1.entity.MovieNameRegistry;
+import ru.varino.lab1.fault.FaultResource;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 
 import static org.hibernate.cfg.JdbcSettings.DATASOURCE;
@@ -40,7 +42,15 @@ public class HibernateSessionFactoryProducer {
     @Produces
     @Dependent
     BasicManagedDataSource connectionPool(TransactionSynchronizationRegistry transactionRegistry, PGXADataSource postgres) {
-        var pool = new BasicManagedDataSource();
+        var pool = new BasicManagedDataSource() {
+            @Override
+            public Connection getConnection() throws SQLException {
+                if (FaultResource.dbDown) {
+                    throw new SQLException("БД отключена через /api/fault/db/off");
+                }
+                return super.getConnection();
+            }
+        };
         pool.setTransactionManager(transactionManager);
         pool.setTransactionSynchronizationRegistry(transactionRegistry);
         pool.setXaDataSourceInstance(postgres);

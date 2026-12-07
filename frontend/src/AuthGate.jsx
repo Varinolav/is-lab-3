@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import App from './App.jsx';
+import CacheLogToggle from './CacheLogToggle.jsx';
 import { api } from './api.js';
 
 export default function AuthGate() {
@@ -49,6 +50,7 @@ export default function AuthGate() {
   if (checking) return <main className="login-shell"><p role="status">Проверяем сессию…</p></main>;
   if (user) return <>
     <div className="session-bar"><span>{user.username} · {user.role === 'ADMIN' ? 'Администратор' : 'Пользователь'}</span>
+      {user.role === 'ADMIN' && <CacheLogToggle />}
       <button className="button ghost" onClick={logout} disabled={busy}>Выйти</button>
       {error && <span role="alert">{error}</span>}
     </div>

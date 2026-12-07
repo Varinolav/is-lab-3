@@ -1,0 +1,700 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+<hashTree>
+<TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="ЛР3: отказы">
+  <stringProp name="TestPlan.comments">Один пользователь по очереди включает сбои через /api/fault (S3, БД, RuntimeException) и проверяет, что импорт откатился целиком: ответ с ошибкой, количество фильмов не изменилось, в журнале FAILED. Параллельные запросы проверяет simple.jmx.</stringProp>
+  <boolProp name="TestPlan.functional_mode">false</boolProp>
+  <boolProp name="TestPlan.serialize_threadgroups">true</boolProp>
+  <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="Настройки">
+    <collectionProp name="Arguments.arguments">
+      <elementProp name="host" elementType="Argument">
+  <stringProp name="Argument.name">host</stringProp>
+  <stringProp name="Argument.value">${__P(host,localhost)}</stringProp>
+  <stringProp name="Argument.metadata">=</stringProp>
+</elementProp>
+      <elementProp name="port" elementType="Argument">
+  <stringProp name="Argument.name">port</stringProp>
+  <stringProp name="Argument.value">${__P(port,8080)}</stringProp>
+  <stringProp name="Argument.metadata">=</stringProp>
+</elementProp>
+      <elementProp name="base" elementType="Argument">
+  <stringProp name="Argument.name">base</stringProp>
+  <stringProp name="Argument.value">/api</stringProp>
+  <stringProp name="Argument.metadata">=</stringProp>
+</elementProp>
+      <elementProp name="run" elementType="Argument">
+  <stringProp name="Argument.name">run</stringProp>
+  <stringProp name="Argument.value">${__time(,)}</stringProp>
+  <stringProp name="Argument.metadata">=</stringProp>
+</elementProp>
+    </collectionProp>
+  </elementProp>
+</TestPlan>
+<hashTree>
+<ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="Адрес сервера">
+  <stringProp name="HTTPSampler.domain">${host}</stringProp>
+  <stringProp name="HTTPSampler.port">${port}</stringProp>
+  <stringProp name="HTTPSampler.protocol">http</stringProp>
+  <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+  <stringProp name="HTTPSampler.connect_timeout">5000</stringProp>
+  <stringProp name="HTTPSampler.response_timeout">60000</stringProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments">
+    <collectionProp name="Arguments.arguments"/>
+  </elementProp>
+</ConfigTestElement>
+<hashTree/>
+<CookieManager guiclass="CookiePanel" testclass="CookieManager" testname="Сессия пользователя">
+  <collectionProp name="CookieManager.cookies"/>
+  <boolProp name="CookieManager.clearEachIteration">false</boolProp>
+  <boolProp name="CookieManager.controlledByThreadGroup">false</boolProp>
+</CookieManager>
+<hashTree/>
+<ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Отказы">
+  <stringProp name="ThreadGroup.num_threads">1</stringProp>
+  <stringProp name="ThreadGroup.ramp_time">0</stringProp>
+  <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+  <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController">
+    <stringProp name="LoopController.loops">1</stringProp>
+    <boolProp name="LoopController.continue_forever">false</boolProp>
+  </elementProp>
+  <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+</ThreadGroup>
+<hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Регистрация">
+  <stringProp name="HTTPSampler.path">${base}/auth/register</stringProp>
+  <stringProp name="HTTPSampler.method">POST</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments">
+      <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.value">{&quot;username&quot;:&quot;jmf_${run}_${__threadNum}&quot;,&quot;password&quot;:&quot;jmeter123&quot;,&quot;role&quot;:&quot;ADMIN&quot;}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+      </elementProp>
+    </collectionProp>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Content-Type">
+  <collectionProp name="HeaderManager.headers">
+    <elementProp name="" elementType="Header">
+      <stringProp name="Header.name">Content-Type</stringProp>
+      <stringProp name="Header.value">application/json</stringProp>
+    </elementProp>
+  </collectionProp>
+</HeaderManager>
+<hashTree/><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 201">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">201</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/></hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Вход">
+  <stringProp name="HTTPSampler.path">${base}/auth/login</stringProp>
+  <stringProp name="HTTPSampler.method">POST</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments">
+      <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.value">{&quot;username&quot;:&quot;jmf_${run}_${__threadNum}&quot;,&quot;password&quot;:&quot;jmeter123&quot;}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+      </elementProp>
+    </collectionProp>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Content-Type">
+  <collectionProp name="HeaderManager.headers">
+    <elementProp name="" elementType="Header">
+      <stringProp name="Header.name">Content-Type</stringProp>
+      <stringProp name="Header.value">application/json</stringProp>
+    </elementProp>
+  </collectionProp>
+</HeaderManager>
+<hashTree/><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 200">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">200</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/></hashTree><GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="1. Без сбоя"/>
+<hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Обычный импорт">
+  <stringProp name="HTTPSampler.path">${base}/movies/import</stringProp>
+  <stringProp name="HTTPSampler.method">POST</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments">
+      <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.value">--JMeterBoundary&#xd;
+Content-Disposition: form-data; name=&quot;file&quot;; filename=&quot;jmeter.json&quot;&#xd;
+Content-Type: application/json&#xd;
+&#xd;
+[{&quot;name&quot;:&quot;JM-${__UUID()}&quot;,&quot;coordinates&quot;:{&quot;x&quot;:10,&quot;y&quot;:20},&quot;director&quot;:{&quot;name&quot;:&quot;Director&quot;,&quot;location&quot;:{&quot;x&quot;:1,&quot;y&quot;:2,&quot;z&quot;:3}},&quot;operator&quot;:{&quot;name&quot;:&quot;Operator&quot;,&quot;location&quot;:{&quot;x&quot;:4,&quot;y&quot;:5,&quot;z&quot;:6}},&quot;mpaaRating&quot;:&quot;G&quot;,&quot;oscarsCount&quot;:0}]&#xd;
+--JMeterBoundary--&#xd;
+</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+      </elementProp>
+    </collectionProp>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Content-Type">
+  <collectionProp name="HeaderManager.headers">
+    <elementProp name="" elementType="Header">
+      <stringProp name="Header.name">Content-Type</stringProp>
+      <stringProp name="Header.value">multipart/form-data; boundary=JMeterBoundary</stringProp>
+    </elementProp>
+  </collectionProp>
+</HeaderManager>
+<hashTree/><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 201">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">201</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/></hashTree></hashTree><GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="2. Отказ S3 (БД работает)"/>
+<hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Сколько фильмов до сбоя">
+  <stringProp name="HTTPSampler.path">${base}/movies</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments"/>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 200">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">200</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/><JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Запомнить количество фильмов">
+  <stringProp name="JSONPostProcessor.referenceNames">movieIds</stringProp>
+  <stringProp name="JSONPostProcessor.jsonPathExprs">$[*].id</stringProp>
+  <stringProp name="JSONPostProcessor.match_numbers">-1</stringProp>
+  <stringProp name="JSONPostProcessor.defaultValues">NOT_FOUND</stringProp>
+</JSONPostProcessor>
+<hashTree/></hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Включить сбой: /fault/s3/off">
+  <stringProp name="HTTPSampler.path">${base}/fault/s3/off</stringProp>
+  <stringProp name="HTTPSampler.method">POST</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments">
+      <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.value"></stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+      </elementProp>
+    </collectionProp>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 200">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">200</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/></hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Импорт во время сбоя">
+  <stringProp name="HTTPSampler.path">${base}/movies/import</stringProp>
+  <stringProp name="HTTPSampler.method">POST</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments">
+      <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.value">--JMeterBoundary&#xd;
+Content-Disposition: form-data; name=&quot;file&quot;; filename=&quot;jmeter.json&quot;&#xd;
+Content-Type: application/json&#xd;
+&#xd;
+[{&quot;name&quot;:&quot;JM-${__UUID()}&quot;,&quot;coordinates&quot;:{&quot;x&quot;:10,&quot;y&quot;:20},&quot;director&quot;:{&quot;name&quot;:&quot;Director&quot;,&quot;location&quot;:{&quot;x&quot;:1,&quot;y&quot;:2,&quot;z&quot;:3}},&quot;operator&quot;:{&quot;name&quot;:&quot;Operator&quot;,&quot;location&quot;:{&quot;x&quot;:4,&quot;y&quot;:5,&quot;z&quot;:6}},&quot;mpaaRating&quot;:&quot;G&quot;,&quot;oscarsCount&quot;:0}]&#xd;
+--JMeterBoundary--&#xd;
+</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+      </elementProp>
+    </collectionProp>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Content-Type">
+  <collectionProp name="HeaderManager.headers">
+    <elementProp name="" elementType="Header">
+      <stringProp name="Header.name">Content-Type</stringProp>
+      <stringProp name="Header.value">multipart/form-data; boundary=JMeterBoundary</stringProp>
+    </elementProp>
+  </collectionProp>
+</HeaderManager>
+<hashTree/><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 409">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">409</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/></hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Выключить сбой: /fault/s3/on">
+  <stringProp name="HTTPSampler.path">${base}/fault/s3/on</stringProp>
+  <stringProp name="HTTPSampler.method">POST</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments">
+      <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.value"></stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+      </elementProp>
+    </collectionProp>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 200">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">200</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/></hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Фильмов столько же">
+  <stringProp name="HTTPSampler.path">${base}/movies</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments"/>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 200">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">200</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/><JSONPathAssertion guiclass="JSONPathAssertionGui" testclass="JSONPathAssertion" testname="Количество фильмов не изменилось">
+  <stringProp name="JSON_PATH">$.length()</stringProp>
+  <stringProp name="EXPECTED_VALUE">${movieIds_matchNr}</stringProp>
+  <boolProp name="JSONVALIDATION">true</boolProp>
+  <boolProp name="EXPECT_NULL">false</boolProp>
+  <boolProp name="INVERT">false</boolProp>
+  <boolProp name="ISREGEX">false</boolProp>
+</JSONPathAssertion>
+<hashTree/></hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Импорт записан как FAILED">
+  <stringProp name="HTTPSampler.path">${base}/imports</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments"/>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 200">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">200</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/><JSONPathAssertion guiclass="JSONPathAssertionGui" testclass="JSONPathAssertion" testname="Последний импорт — FAILED">
+  <stringProp name="JSON_PATH">$[-1].status</stringProp>
+  <stringProp name="EXPECTED_VALUE">FAILED</stringProp>
+  <boolProp name="JSONVALIDATION">true</boolProp>
+  <boolProp name="EXPECT_NULL">false</boolProp>
+  <boolProp name="INVERT">false</boolProp>
+  <boolProp name="ISREGEX">false</boolProp>
+</JSONPathAssertion>
+<hashTree/></hashTree></hashTree><GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="3. Отказ БД (S3 работает)"/>
+<hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Сколько фильмов до сбоя">
+  <stringProp name="HTTPSampler.path">${base}/movies</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments"/>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 200">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">200</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/><JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Запомнить количество фильмов">
+  <stringProp name="JSONPostProcessor.referenceNames">movieIds</stringProp>
+  <stringProp name="JSONPostProcessor.jsonPathExprs">$[*].id</stringProp>
+  <stringProp name="JSONPostProcessor.match_numbers">-1</stringProp>
+  <stringProp name="JSONPostProcessor.defaultValues">NOT_FOUND</stringProp>
+</JSONPostProcessor>
+<hashTree/></hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Включить сбой: /fault/db/off">
+  <stringProp name="HTTPSampler.path">${base}/fault/db/off</stringProp>
+  <stringProp name="HTTPSampler.method">POST</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments">
+      <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.value"></stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+      </elementProp>
+    </collectionProp>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 200">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">200</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/></hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Импорт во время сбоя">
+  <stringProp name="HTTPSampler.path">${base}/movies/import</stringProp>
+  <stringProp name="HTTPSampler.method">POST</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments">
+      <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.value">--JMeterBoundary&#xd;
+Content-Disposition: form-data; name=&quot;file&quot;; filename=&quot;jmeter.json&quot;&#xd;
+Content-Type: application/json&#xd;
+&#xd;
+[{&quot;name&quot;:&quot;JM-${__UUID()}&quot;,&quot;coordinates&quot;:{&quot;x&quot;:10,&quot;y&quot;:20},&quot;director&quot;:{&quot;name&quot;:&quot;Director&quot;,&quot;location&quot;:{&quot;x&quot;:1,&quot;y&quot;:2,&quot;z&quot;:3}},&quot;operator&quot;:{&quot;name&quot;:&quot;Operator&quot;,&quot;location&quot;:{&quot;x&quot;:4,&quot;y&quot;:5,&quot;z&quot;:6}},&quot;mpaaRating&quot;:&quot;G&quot;,&quot;oscarsCount&quot;:0}]&#xd;
+--JMeterBoundary--&#xd;
+</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+      </elementProp>
+    </collectionProp>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Content-Type">
+  <collectionProp name="HeaderManager.headers">
+    <elementProp name="" elementType="Header">
+      <stringProp name="Header.name">Content-Type</stringProp>
+      <stringProp name="Header.value">multipart/form-data; boundary=JMeterBoundary</stringProp>
+    </elementProp>
+  </collectionProp>
+</HeaderManager>
+<hashTree/><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 500">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">500</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/></hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Выключить сбой: /fault/db/on">
+  <stringProp name="HTTPSampler.path">${base}/fault/db/on</stringProp>
+  <stringProp name="HTTPSampler.method">POST</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments">
+      <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.value"></stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+      </elementProp>
+    </collectionProp>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 200">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">200</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/></hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Фильмов столько же">
+  <stringProp name="HTTPSampler.path">${base}/movies</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments"/>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 200">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">200</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/><JSONPathAssertion guiclass="JSONPathAssertionGui" testclass="JSONPathAssertion" testname="Количество фильмов не изменилось">
+  <stringProp name="JSON_PATH">$.length()</stringProp>
+  <stringProp name="EXPECTED_VALUE">${movieIds_matchNr}</stringProp>
+  <boolProp name="JSONVALIDATION">true</boolProp>
+  <boolProp name="EXPECT_NULL">false</boolProp>
+  <boolProp name="INVERT">false</boolProp>
+  <boolProp name="ISREGEX">false</boolProp>
+</JSONPathAssertion>
+<hashTree/></hashTree></hashTree><GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="4. RuntimeException после загрузки в S3, до коммита БД"/>
+<hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Сколько фильмов до сбоя">
+  <stringProp name="HTTPSampler.path">${base}/movies</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments"/>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 200">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">200</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/><JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Запомнить количество фильмов">
+  <stringProp name="JSONPostProcessor.referenceNames">movieIds</stringProp>
+  <stringProp name="JSONPostProcessor.jsonPathExprs">$[*].id</stringProp>
+  <stringProp name="JSONPostProcessor.match_numbers">-1</stringProp>
+  <stringProp name="JSONPostProcessor.defaultValues">NOT_FOUND</stringProp>
+</JSONPostProcessor>
+<hashTree/></hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Включить сбой: /fault/runtime/on">
+  <stringProp name="HTTPSampler.path">${base}/fault/runtime/on</stringProp>
+  <stringProp name="HTTPSampler.method">POST</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments">
+      <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.value"></stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+      </elementProp>
+    </collectionProp>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 200">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">200</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/></hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Импорт во время сбоя">
+  <stringProp name="HTTPSampler.path">${base}/movies/import</stringProp>
+  <stringProp name="HTTPSampler.method">POST</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments">
+      <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.value">--JMeterBoundary&#xd;
+Content-Disposition: form-data; name=&quot;file&quot;; filename=&quot;jmeter.json&quot;&#xd;
+Content-Type: application/json&#xd;
+&#xd;
+[{&quot;name&quot;:&quot;JM-${__UUID()}&quot;,&quot;coordinates&quot;:{&quot;x&quot;:10,&quot;y&quot;:20},&quot;director&quot;:{&quot;name&quot;:&quot;Director&quot;,&quot;location&quot;:{&quot;x&quot;:1,&quot;y&quot;:2,&quot;z&quot;:3}},&quot;operator&quot;:{&quot;name&quot;:&quot;Operator&quot;,&quot;location&quot;:{&quot;x&quot;:4,&quot;y&quot;:5,&quot;z&quot;:6}},&quot;mpaaRating&quot;:&quot;G&quot;,&quot;oscarsCount&quot;:0}]&#xd;
+--JMeterBoundary--&#xd;
+</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+      </elementProp>
+    </collectionProp>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Content-Type">
+  <collectionProp name="HeaderManager.headers">
+    <elementProp name="" elementType="Header">
+      <stringProp name="Header.name">Content-Type</stringProp>
+      <stringProp name="Header.value">multipart/form-data; boundary=JMeterBoundary</stringProp>
+    </elementProp>
+  </collectionProp>
+</HeaderManager>
+<hashTree/><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 409">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">409</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/></hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Выключить сбой: /fault/runtime/off">
+  <stringProp name="HTTPSampler.path">${base}/fault/runtime/off</stringProp>
+  <stringProp name="HTTPSampler.method">POST</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments">
+      <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.value"></stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+      </elementProp>
+    </collectionProp>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 200">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">200</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/></hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Фильмов столько же">
+  <stringProp name="HTTPSampler.path">${base}/movies</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments"/>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 200">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">200</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/><JSONPathAssertion guiclass="JSONPathAssertionGui" testclass="JSONPathAssertion" testname="Количество фильмов не изменилось">
+  <stringProp name="JSON_PATH">$.length()</stringProp>
+  <stringProp name="EXPECTED_VALUE">${movieIds_matchNr}</stringProp>
+  <boolProp name="JSONVALIDATION">true</boolProp>
+  <boolProp name="EXPECT_NULL">false</boolProp>
+  <boolProp name="INVERT">false</boolProp>
+  <boolProp name="ISREGEX">false</boolProp>
+</JSONPathAssertion>
+<hashTree/></hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Импорт записан как FAILED">
+  <stringProp name="HTTPSampler.path">${base}/imports</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments"/>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 200">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">200</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/><JSONPathAssertion guiclass="JSONPathAssertionGui" testclass="JSONPathAssertion" testname="Последний импорт — FAILED">
+  <stringProp name="JSON_PATH">$[-1].status</stringProp>
+  <stringProp name="EXPECTED_VALUE">FAILED</stringProp>
+  <boolProp name="JSONVALIDATION">true</boolProp>
+  <boolProp name="EXPECT_NULL">false</boolProp>
+  <boolProp name="INVERT">false</boolProp>
+  <boolProp name="ISREGEX">false</boolProp>
+</JSONPathAssertion>
+<hashTree/></hashTree></hashTree><GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="5. После сбоев всё снова работает"/>
+<hashTree><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Обычный импорт">
+  <stringProp name="HTTPSampler.path">${base}/movies/import</stringProp>
+  <stringProp name="HTTPSampler.method">POST</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments">
+      <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.value">--JMeterBoundary&#xd;
+Content-Disposition: form-data; name=&quot;file&quot;; filename=&quot;jmeter.json&quot;&#xd;
+Content-Type: application/json&#xd;
+&#xd;
+[{&quot;name&quot;:&quot;JM-${__UUID()}&quot;,&quot;coordinates&quot;:{&quot;x&quot;:10,&quot;y&quot;:20},&quot;director&quot;:{&quot;name&quot;:&quot;Director&quot;,&quot;location&quot;:{&quot;x&quot;:1,&quot;y&quot;:2,&quot;z&quot;:3}},&quot;operator&quot;:{&quot;name&quot;:&quot;Operator&quot;,&quot;location&quot;:{&quot;x&quot;:4,&quot;y&quot;:5,&quot;z&quot;:6}},&quot;mpaaRating&quot;:&quot;G&quot;,&quot;oscarsCount&quot;:0}]&#xd;
+--JMeterBoundary--&#xd;
+</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+      </elementProp>
+    </collectionProp>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree><HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Content-Type">
+  <collectionProp name="HeaderManager.headers">
+    <elementProp name="" elementType="Header">
+      <stringProp name="Header.name">Content-Type</stringProp>
+      <stringProp name="Header.value">multipart/form-data; boundary=JMeterBoundary</stringProp>
+    </elementProp>
+  </collectionProp>
+</HeaderManager>
+<hashTree/><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Код 201">
+  <collectionProp name="Asserion.test_strings">
+    <stringProp name="0">201</stringProp>
+  </collectionProp>
+  <stringProp name="Assertion.custom_message"></stringProp>
+  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+  <boolProp name="Assertion.assume_success">true</boolProp>
+  <intProp name="Assertion.test_type">8</intProp>
+</ResponseAssertion>
+<hashTree/></hashTree></hashTree></hashTree>
+<ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="Результаты запросов">
+  <boolProp name="ResultCollector.error_logging">false</boolProp>
+  <objProp>
+    <name>saveConfig</name>
+    <value class="SampleSaveConfiguration">
+      <time>true</time><latency>true</latency><timestamp>true</timestamp><success>true</success>
+      <label>true</label><code>true</code><message>true</message><threadName>true</threadName>
+      <dataType>true</dataType><encoding>false</encoding><assertions>true</assertions>
+      <subresults>true</subresults><responseData>false</responseData><samplerData>false</samplerData>
+      <xml>false</xml><fieldNames>true</fieldNames><responseHeaders>false</responseHeaders>
+      <requestHeaders>false</requestHeaders><responseDataOnError>true</responseDataOnError>
+      <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+      <assertionsResultsToSave>0</assertionsResultsToSave><bytes>true</bytes><sentBytes>true</sentBytes>
+      <url>true</url><threadCounts>true</threadCounts><idleTime>true</idleTime><connectTime>true</connectTime>
+    </value>
+  </objProp>
+  <stringProp name="filename"></stringProp>
+</ResultCollector>
+<hashTree/>
+<ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Сводка">
+  <boolProp name="ResultCollector.error_logging">false</boolProp>
+  <objProp>
+    <name>saveConfig</name>
+    <value class="SampleSaveConfiguration">
+      <time>true</time><latency>true</latency><timestamp>true</timestamp><success>true</success>
+      <label>true</label><code>true</code><message>true</message><threadName>true</threadName>
+      <dataType>true</dataType><encoding>false</encoding><assertions>true</assertions>
+      <subresults>true</subresults><responseData>false</responseData><samplerData>false</samplerData>
+      <xml>false</xml><fieldNames>true</fieldNames><responseHeaders>false</responseHeaders>
+      <requestHeaders>false</requestHeaders><responseDataOnError>true</responseDataOnError>
+      <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+      <assertionsResultsToSave>0</assertionsResultsToSave><bytes>true</bytes><sentBytes>true</sentBytes>
+      <url>true</url><threadCounts>true</threadCounts><idleTime>true</idleTime><connectTime>true</connectTime>
+    </value>
+  </objProp>
+  <stringProp name="filename"></stringProp>
+</ResultCollector>
+<hashTree/>
+</hashTree>
+</hashTree>
+</jmeterTestPlan>

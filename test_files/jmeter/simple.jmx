@@ -802,7 +802,7 @@ Content-Type: application/json&#xd;
           </JSR223Assertion>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="14 Импорт concurrency A/B — по 2000 фильмов">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="14 Импорт concurrency A/B — по 2000 фильмов" enabled="true">
           <intProp name="HTTPSampler.connect_timeout">5000</intProp>
           <intProp name="HTTPSampler.response_timeout">300000</intProp>
           <stringProp name="HTTPSampler.domain">${host}</stringProp>
@@ -824,7 +824,7 @@ Content-Type: application/json&#xd;
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Content-Type">
+          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Content-Type" enabled="true">
             <collectionProp name="HeaderManager.headers">
               <elementProp name="" elementType="Header">
                 <stringProp name="Header.name">Content-Type</stringProp>
@@ -833,12 +833,12 @@ Content-Type: application/json&#xd;
             </collectionProp>
           </HeaderManager>
           <hashTree/>
-          <SyncTimer guiclass="TestBeanGUI" testclass="SyncTimer" testname="Дождаться обоих пользователей">
+          <SyncTimer guiclass="TestBeanGUI" testclass="SyncTimer" testname="Дождаться обоих пользователей" enabled="true">
             <intProp name="groupSize">2</intProp>
             <longProp name="timeoutInMs">360000</longProp>
           </SyncTimer>
           <hashTree/>
-          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Проверка результата">
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Проверка результата" enabled="true">
             <stringProp name="scriptLanguage">groovy</stringProp>
             <stringProp name="parameters"></stringProp>
             <stringProp name="filename"></stringProp>
@@ -857,7 +857,7 @@ Content-Type: application/json&#xd;
 }</stringProp>
           </JSR223Assertion>
           <hashTree/>
-          <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Прочитать свой файл и добавить номер запуска">
+          <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Прочитать свой файл и добавить номер запуска" enabled="true">
             <stringProp name="scriptLanguage">groovy</stringProp>
             <stringProp name="parameters"></stringProp>
             <stringProp name="filename"></stringProp>
@@ -876,7 +876,7 @@ vars.put(&apos;bulkBody&apos;, &apos;--JMeterBoundary\r\nContent-Disposition: fo
           </JSR223PreProcessor>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="15 Проверить 2000 фильмов и полный откат второго файла">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="15 Проверить 2000 фильмов и полный откат второго файла" enabled="true">
           <intProp name="HTTPSampler.connect_timeout">5000</intProp>
           <intProp name="HTTPSampler.response_timeout">300000</intProp>
           <stringProp name="HTTPSampler.domain">${host}</stringProp>
@@ -892,7 +892,7 @@ vars.put(&apos;bulkBody&apos;, &apos;--JMeterBoundary\r\nContent-Disposition: fo
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Content-Type">
+          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Content-Type" enabled="true">
             <collectionProp name="HeaderManager.headers">
               <elementProp name="" elementType="Header">
                 <stringProp name="Header.name">Content-Type</stringProp>
@@ -901,12 +901,12 @@ vars.put(&apos;bulkBody&apos;, &apos;--JMeterBoundary\r\nContent-Disposition: fo
             </collectionProp>
           </HeaderManager>
           <hashTree/>
-          <SyncTimer guiclass="TestBeanGUI" testclass="SyncTimer" testname="Дождаться обоих пользователей">
+          <SyncTimer guiclass="TestBeanGUI" testclass="SyncTimer" testname="Дождаться обоих пользователей" enabled="true">
             <intProp name="groupSize">2</intProp>
             <longProp name="timeoutInMs">360000</longProp>
           </SyncTimer>
           <hashTree/>
-          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Проверка результата">
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Проверка результата" enabled="true">
             <stringProp name="scriptLanguage">groovy</stringProp>
             <stringProp name="parameters"></stringProp>
             <stringProp name="filename"></stringProp>
@@ -939,7 +939,7 @@ vars.put(&apos;bulkBody&apos;, &apos;--JMeterBoundary\r\nContent-Disposition: fo
           <hashTree/>
         </hashTree>
       </hashTree>
-      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="Результаты запросов">
+      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="Результаты запросов" enabled="true">
         <boolProp name="ResultCollector.error_logging">false</boolProp>
         <objProp>
           <name>saveConfig</name>
