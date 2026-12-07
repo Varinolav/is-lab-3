@@ -12,7 +12,7 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.Providers;
 import ru.varino.lab1.entity.Movie;
 import ru.varino.lab1.service.HistoryService;
-import ru.varino.lab1.service.ImportOrchestrator;
+import ru.varino.lab1.importing.ImportOrchestrator;
 import ru.varino.lab1.service.MovieService;
 
 import java.io.ByteArrayInputStream;

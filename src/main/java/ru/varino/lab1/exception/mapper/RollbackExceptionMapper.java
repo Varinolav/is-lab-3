@@ -1,4 +1,4 @@
-package ru.varino.lab1.resource;
+package ru.varino.lab1.exception.mapper;
 
 import jakarta.transaction.RollbackException;
 import jakarta.ws.rs.core.MediaType;

@@ -4,7 +4,7 @@ package ru.varino.lab1.service;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import ru.varino.lab1.interceptor.LogL2CacheStatistics;
+import ru.varino.lab1.cache.LogL2CacheStatistics;
 import ru.varino.lab1.entity.Movie;
 import ru.varino.lab1.repository.MovieRepository;
 

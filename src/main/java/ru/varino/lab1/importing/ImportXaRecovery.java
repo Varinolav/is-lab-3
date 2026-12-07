@@ -1,4 +1,4 @@
-package ru.varino.lab1.config;
+package ru.varino.lab1.importing;
 
 import com.arjuna.ats.internal.jta.recovery.arjunacore.XARecoveryModule;
 import com.arjuna.ats.jta.recovery.XAResourceRecoveryHelper;

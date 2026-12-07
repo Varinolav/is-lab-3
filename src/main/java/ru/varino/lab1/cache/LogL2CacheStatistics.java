@@ -1,4 +1,4 @@
-package ru.varino.lab1.interceptor;
+package ru.varino.lab1.cache;
 
 import jakarta.interceptor.InterceptorBinding;
 

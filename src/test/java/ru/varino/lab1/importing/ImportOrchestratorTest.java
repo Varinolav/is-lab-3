@@ -1,8 +1,9 @@
-package ru.varino.lab1.service;
+package ru.varino.lab1.importing;
 
 import jakarta.transaction.RollbackException;
 import org.junit.jupiter.api.Test;
 import ru.varino.lab1.entity.Movie;
+import ru.varino.lab1.service.HistoryService;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;

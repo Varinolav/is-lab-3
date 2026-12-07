@@ -1,4 +1,4 @@
-package ru.varino.lab1.service;
+package ru.varino.lab1.importing;
 
 import org.junit.jupiter.api.Test;
 

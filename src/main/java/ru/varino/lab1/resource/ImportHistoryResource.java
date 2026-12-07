@@ -12,7 +12,7 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.StreamingOutput;
 import ru.varino.lab1.entity.ImportStatus;
 import ru.varino.lab1.service.HistoryService;
-import ru.varino.lab1.service.ImportFileStorage;
+import ru.varino.lab1.importing.ImportFileStorage;
 
 import java.time.LocalDateTime;
 import java.util.List;

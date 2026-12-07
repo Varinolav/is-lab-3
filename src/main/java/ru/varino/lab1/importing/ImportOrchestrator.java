@@ -1,9 +1,10 @@
-package ru.varino.lab1.service;
+package ru.varino.lab1.importing;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.RollbackException;
 import ru.varino.lab1.entity.Movie;
+import ru.varino.lab1.service.HistoryService;
 
 import java.util.List;
 

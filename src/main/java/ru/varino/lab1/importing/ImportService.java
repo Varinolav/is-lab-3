@@ -1,4 +1,4 @@
-package ru.varino.lab1.service;
+package ru.varino.lab1.importing;
 
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -9,8 +9,10 @@ import jakarta.validation.Validator;
 import ru.varino.lab1.entity.Movie;
 import ru.varino.lab1.entity.Person;
 import ru.varino.lab1.exception.ImportValidationException;
-import ru.varino.lab1.interceptor.LogL2CacheStatistics;
+import ru.varino.lab1.cache.LogL2CacheStatistics;
 import ru.varino.lab1.repository.MovieRepository;
+import ru.varino.lab1.service.HistoryService;
+import ru.varino.lab1.service.MovieNameService;
 
 import java.util.List;
 import java.util.UUID;
